@@ -8,7 +8,7 @@ out loud.**
 Built for the CoinGecko × Superteam Earn hackathon — Long Tail track, AI Agents.
 Zero npm dependencies, Node 18+. Runs with **no API keys at all**.
 
-**Repo:** https://github.com/alfasurya91/grounded-solana-agent · **Demo video:** see SUBMISSION.md
+**Repo:** https://github.com/alfasurya91/grounded-solana-agent · **Demo video:** https://youtu.be/IwtO-ceO7os
 
 Unlike a chat wrapper, Grounded is deterministic: same data in, same memo out,
 with a `watch` mode that monitors tokens unattended and only speaks when a
@@ -184,8 +184,10 @@ screenshots/      UI captures from live runs
 ## Limits, stated plainly
 
 - Keyless CoinGecko calls are rate-limited; heavy use wants a free Demo key.
-- Authority checks cover mint/freeze only — holder concentration, LP lock and
-  Token-2022 extension details are future work, and the memo does not pretend otherwise.
+- Authority checks cover mint/freeze, plus holder concentration via
+  `getTokenLargestAccounts` (top-1/top-10 share of supply; public RPC may
+  rate-limit it, in which case the memo says so). LP lock and Token-2022
+  extension details are future work, and the memo does not pretend otherwise.
 - A `GROUNDED` verdict means "no high-severity flags in the checked data".
   It is not a buy signal. This is a data memo, not financial advice.
 
