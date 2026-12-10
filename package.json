@@ -1,0 +1,13 @@
+{
+  "name": "grounded-solana-due-diligence-agent",
+  "version": "1.0.0",
+  "description": "Autonomous Solana token due-diligence agent: CoinGecko market data + Solana mainnet mint checks, every figure cited.",
+  "type": "commonjs",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "analyze": "node agent.js",
+    "watch": "node agent.js watch solana,jupiter-exchange-solana --threshold 5"
+  },
+  "license": "MIT"
+}

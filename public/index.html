@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounded — Solana token due-diligence agent</title>
+<meta name="description" content="Paste a ticker or a Solana mint. Get a due-diligence memo where every number cites its endpoint and timestamp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mist:#dde3e6; --sheet:#f7f8f7; --ink:#16212b; --faded:#5b6b76;
+    --rule:#9aa8b1; --stamp:#b42318; --ledger:#0e6b5c; --amber:#96690f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--mist);color:var(--ink);
+    font-family:Archivo,system-ui,sans-serif;line-height:1.45}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 64px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  h1{font-size:clamp(2.4rem,6vw,4.2rem);font-weight:800;letter-spacing:-.03em;margin:0;line-height:.95}
+  h1 .dot{color:var(--stamp)}
+  .tag{max-width:34ch;color:var(--faded);margin:0;font-size:1.02rem}
+  .tag b{color:var(--ink)}
+  form{margin:26px 0 8px;display:flex;gap:0;border:2px solid var(--ink);background:var(--sheet)}
+  form input{flex:1;min-width:0;border:0;background:transparent;padding:16px;
+    font-family:"IBM Plex Mono",monospace;font-size:1rem;color:var(--ink)}
+  form input:focus{outline:3px solid var(--ledger);outline-offset:-3px}
+  form button{border:0;background:var(--ink);color:var(--sheet);padding:0 26px;
+    font:600 1rem Archivo,sans-serif;cursor:pointer}
+  form button:hover{background:var(--ledger)}
+  .try{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--faded)}
+  .try button{font:inherit;background:none;border:0;border-bottom:1px dotted var(--faded);
+    color:var(--ink);cursor:pointer;padding:0}
+  .sheet{margin-top:26px;background:var(--sheet);border:1px solid var(--rule);
+    box-shadow:10px 10px 0 rgba(22,33,43,.16);display:grid;grid-template-columns:190px 1fr;min-height:340px}
+  .rail{border-right:1px solid var(--rule);padding:22px 18px;position:relative;
+    background:repeating-linear-gradient(var(--sheet),var(--sheet) 27px,#e7ecec 28px)}
+  .rail .who{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--faded);word-break:break-all}
+  .stamp{margin-top:26px;display:inline-block;transform:rotate(-6deg);
+    border:3px solid var(--stamp);color:var(--stamp);padding:8px 12px;
+    font-weight:800;letter-spacing:.06em;text-align:center}
+  .stamp.ok{border-color:var(--ledger);color:var(--ledger)}
+  .stamp.mid{border-color:var(--amber);color:var(--amber)}
+  .why{font-size:.88rem;color:var(--faded);margin-top:14px}
+  .body{padding:22px 26px;border-left:3px double var(--stamp)}
+  .body h2{margin:0 0 2px;font-size:1.7rem;letter-spacing:-.02em}
+  .meta{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--faded);margin-bottom:18px}
+  h3{font-size:.95rem;margin:22px 0 6px;border-bottom:1px solid var(--rule);padding-bottom:4px}
+  table{border-collapse:collapse;width:100%;font-family:"IBM Plex Mono",monospace;font-size:.92rem}
+  td{padding:5px 8px 5px 0;vertical-align:top;border-bottom:1px dotted #c8d2d7}
+  td:first-child{color:var(--faded);width:190px;font-family:Archivo,sans-serif}
+  .flag{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 0;border-bottom:1px dotted #c8d2d7}
+  .flag .lvl{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.8rem;padding-top:2px}
+  .lvl.high{color:var(--stamp)} .lvl.note{color:var(--amber)} .lvl.good{color:var(--ledger)}
+  .flag small{display:block;color:var(--faded);font-family:"IBM Plex Mono",monospace;word-break:break-all}
+  ol.sources{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--faded);padding-left:20px;word-break:break-all}
+  .empty,.err{padding:34px 6px;color:var(--faded);max-width:52ch}
+  .err{color:var(--stamp)}
+  footer{margin-top:22px;font-size:.85rem;color:var(--faded)}
+  @media(max-width:700px){.sheet{grid-template-columns:1fr}.rail{border-right:0;border-bottom:1px solid var(--rule)}
+    .body{border-left:0} td:first-child{width:130px}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Grounded<span class="dot">.</span></h1>
+    <p class="tag">A due-diligence agent for Solana tokens. <b>Every number cites its endpoint and timestamp</b> — nothing invented, missing data said out loud.</p>
+  </header>
+
+  <form id="f">
+    <input id="q" placeholder="Ticker, CoinGecko id, or Solana mint address…" autocomplete="off" spellcheck="false" aria-label="Token to analyse">
+    <button type="submit" id="go">Write the memo</button>
+  </form>
+  <p class="try">Try:
+    <button data-q="SOL">SOL</button> ·
+    <button data-q="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC mint</button> ·
+    <button data-q="jupiter-exchange-solana">Jupiter</button> ·
+    <button data-q="BONK">BONK</button>
+  </p>
+
+  <section class="sheet" id="sheet" aria-live="polite">
+    <div class="rail"><div class="who">memo no. —<br>awaiting a token</div></div>
+    <div class="body"><p class="empty">The agent resolves the token on CoinGecko, reads the mint account on Solana mainnet (who can still mint, who can freeze holders), computes liquidity and volatility from the returned series, and stamps a verdict. It runs on its own; you just name the token.</p></div>
+  </section>
+
+  <footer>Data: CoinGecko API · Chain state: Solana mainnet RPC (read-only — this agent never signs or sends a transaction). A memo is not financial advice.</footer>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd = (n) => n == null || !isFinite(n) ? 'not reported'
+  : Math.abs(n) >= 1e9 ? '$' + (n/1e9).toFixed(2) + 'B'
+  : Math.abs(n) >= 1e6 ? '$' + (n/1e6).toFixed(2) + 'M'
+  : Math.abs(n) >= 1 ? '$' + n.toLocaleString('en-US',{maximumFractionDigits:2})
+  : '$' + n.toPrecision(4);
+const pct = (n,d=2) => n == null || !isFinite(n) ? 'not reported' : (n>=0?'+':'') + n.toFixed(d) + '%';
+const num = (n) => n == null || !isFinite(n) ? 'not reported' : Math.round(n).toLocaleString('en-US');
+
+function render(m) {
+  const t = m.token, mk = m.market, d = m.derived, s = m.solana;
+  const stampCls = m.verdict.label === 'GROUNDED' ? 'ok' : m.verdict.label === 'CAUTION' ? 'mid' : '';
+  let rows = '';
+  if (mk) rows = `<h3>Market — CoinGecko /coins/markets</h3><table>
+    <tr><td>Price</td><td>${usd(mk.current_price)} <small>(last updated ${esc(mk.last_updated)})</small></td></tr>
+    <tr><td>24h / 7d change</td><td>${pct(mk.price_change_percentage_24h)} / ${pct(mk.price_change_percentage_7d_in_currency)}</td></tr>
+    <tr><td>Market cap / FDV</td><td>${usd(mk.market_cap)} / ${usd(mk.fully_diluted_valuation)}${d.fdvToMcap ? ` (${d.fdvToMcap.toFixed(2)}×)` : ''}</td></tr>
+    <tr><td>24h volume</td><td>${usd(mk.total_volume)} — volume/mcap ${d.volumeToMcap != null ? d.volumeToMcap.toFixed(4) : 'n/a'}</td></tr>
+    <tr><td>All-time high</td><td>${usd(mk.ath)} on ${esc((mk.ath_date||'').slice(0,10))} (${pct(mk.ath_change_percentage,1)} from ATH)</td></tr>
+    ${d.vol7dPerIntervalPct != null ? `<tr><td>7d volatility</td><td>${d.vol7dPerIntervalPct.toFixed(2)}% stdev/interval over ${d.sparkPoints} sparkline points; worst drawdown ${pct(d.drawdown7dPct,1)}</td></tr>` : ''}
+    <tr><td>Supply</td><td>${num(mk.circulating_supply)} circulating / ${num(mk.total_supply)} total</td></tr></table>`;
+  if (m.categories.length) rows += `<h3>Category context — CoinGecko /coins/categories</h3><table>` +
+    m.categories.map(c => `<tr><td>${esc(c.name)}</td><td>category mcap ${usd(c.marketCap)}, 24h ${pct(c.change24h)}</td></tr>`).join('') + `</table>`;
+  rows += `<h3>Solana mainnet — RPC getAccountInfo</h3>`;
+  if (s && s.exists && s.isMint) rows += `<table>
+    <tr><td>Mint</td><td>${esc(s.address)}</td></tr>
+    <tr><td>Program</td><td>${esc(s.ownerProgram)}${s.token2022 ? ' (Token-2022)' : ' (SPL Token)'}</td></tr>
+    <tr><td>Decimals / supply</td><td>${s.decimals} / ${num(s.supply)} (slot ${num(s.slot)})</td></tr>
+    <tr><td>Mint authority</td><td>${esc(s.mintAuthority || 'RENOUNCED (null)')}</td></tr>
+    <tr><td>Freeze authority</td><td>${esc(s.freezeAuthority || 'RENOUNCED (null)')}</td></tr></table>`;
+  else rows += `<p class="empty">${s ? esc(s.error || 'Account not found, or not a mint.') : 'No Solana mint known for this token — no authority check possible.'}</p>`;
+  if (m.pools && m.pools.length) rows += `<h3>Top Solana DEX pools — CoinGecko onchain</h3><table>` +
+    m.pools.map(p => `<tr><td>${esc(p.name)}</td><td>reserve ${usd(Number(p.reserveUsd))}, 24h volume ${usd(Number(p.volume24hUsd))}</td></tr>`).join('') + `</table>`;
+  rows += `<h3>Risk flags</h3>` + (m.flags.length
+    ? m.flags.map(f => `<div class="flag"><span class="lvl ${f.level}">${f.level.toUpperCase()}</span><div>${esc(f.text)}<small>evidence: ${esc(f.evidence)}</small></div></div>`).join('')
+    : '<p class="empty">None triggered by the checked data.</p>');
+  if (m.narration) rows += `<h3>Optional LLM narration — not part of the grounded facts</h3><p>${esc(m.narration)}</p>`;
+  rows += `<h3>Sources</h3><ol class="sources">` +
+    m.sources.map(x => `<li>${esc(x.endpoint)} — fetched ${esc(x.fetchedAt)}</li>`).join('') + `</ol>
+    <p class="meta">${esc(m.disclaimer)}</p>`;
+
+  $('#sheet').innerHTML = `
+    <div class="rail">
+      <div class="who">input: ${esc(m.input)}<br>mode: ${esc(m.mode)}<br>${esc(m.generatedAt)}</div>
+      <div class="stamp ${stampCls}">${esc(m.verdict.label)}</div>
+      <p class="why">${esc(m.verdict.why)}</p>
+    </div>
+    <div class="body">
+      <h2>${esc(t.name || m.input)}${t.symbol ? ' (' + esc(t.symbol) + ')' : ''}</h2>
+      <div class="meta">resolved via ${esc(m.resolvedVia)}${t.rank ? ' · CoinGecko rank #' + t.rank : ''}</div>
+      ${rows}
+    </div>`;
+}
+
+async function run(q) {
+  if (!q) return;
+  $('#go').disabled = true; $('#go').textContent = 'Checking…';
+  try {
+    const r = await fetch('/api/analyze?q=' + encodeURIComponent(q));
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    render(j);
+  } catch (e) {
+    $('#sheet').innerHTML = `<div class="rail"><div class="who">input: ${esc(q)}</div></div>
+      <div class="body"><p class="err">${esc(e.message)}</p>
+      <p class="empty">Keyless CoinGecko calls are rate-limited. Wait about a minute, try SOL / USDC / JUP (bundled snapshot covers them), or set COINGECKO_API_KEY.</p></div>`;
+  } finally { $('#go').disabled = false; $('#go').textContent = 'Write the memo'; }
+}
+$('#f').addEventListener('submit', (e) => { e.preventDefault(); run($('#q').value.trim()); });
+document.querySelectorAll('.try button').forEach(b => b.addEventListener('click', () => { $('#q').value = b.dataset.q; run(b.dataset.q); }));
+const initial = new URLSearchParams(location.search).get('q');
+if (initial) { $('#q').value = initial; run(initial); }
+</script>
+</body>
+</html>
