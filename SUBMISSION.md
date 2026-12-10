@@ -4,10 +4,10 @@
 
 **One-liner:** Paste a ticker or a Solana mint; the agent resolves it on CoinGecko, reads the mint account on Solana mainnet, and stamps a due-diligence memo where every figure traces to a named endpoint and timestamp.
 
-**Links (fill before submitting):**
+**Links:**
 - Live demo / repo: https://github.com/alfasurya91/grounded-solana-agent
-- Video (≤3 min): <VIDEO_URL>
-- Screenshots: `screenshots/01-home.png`, `screenshots/02-usdc-memo.png` (+ 1–2 more from the video shoot: SOL memo, watch brief)
+- Video (≤3 min): https://youtu.be/IwtO-ceO7os
+- Screenshots: `screenshots/01-home.png`, `screenshots/02-usdc-memo.png`
 
 ---
 
