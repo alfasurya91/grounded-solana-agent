@@ -14,8 +14,9 @@ Unlike a chat wrapper, Grounded is deterministic: same data in, same memo out,
 with a `watch` mode that monitors tokens unattended and only speaks when a
 threshold breaks — and explicitly claims no cause it cannot cite.
 
-_Screenshot of a Grounded memo for the USDC mint (`screenshots/02-usdc-memo.png`)
-is attached in the Superteam Earn submission._
+![Grounded web UI](screenshots/01-home.png)
+
+![Grounded memo for the USDC mint](screenshots/02-usdc-memo.png)
 
 ## Run it (30 seconds)
 
