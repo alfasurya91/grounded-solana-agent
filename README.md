@@ -181,6 +181,30 @@ snapshot.json     real captured responses for labelled rate-limit fallback
 screenshots/      UI captures from live runs
 ```
 
+## Analyst sample — JUP memo with onchain pools, 2026-12-10T17:13:48Z
+
+Run live with complimentary Analyst access for the pools leg
+(`GET /onchain/networks/solana/tokens/{mint}/pools`, pro-api; no key is
+committed — set your own key to reproduce). `node agent.js JUP` at
+2026-12-10T17:13:49Z: rank #82, $0.1988, −1.51% 24h vs DEX category −1.29%,
+mcap $659.79M, FDV/mcap 2.07×, volume/mcap 0.0629, mint and freeze authority
+both renounced on mainnet (slot 479,879,538). The onchain pools leg adds what
+the CEX-style volume figure hides:
+
+| Pool | DEX | 24h volume | Reserve | 24h change |
+|---|---|---:|---:|---:|
+| JUP/SOL | Orca | $1,556,738 | $418,606 | −1.63% |
+| JUP/SOL | Meteora | $979,735 | $1,380,573 | −0.90% |
+| JUP/USDC | Meteora | $164,700 | $179,593 | −0.61% |
+| JUP/JitoSOL | Meteora | $62,945 | $296,394 | −0.65% |
+| JUP/SOL | Meteora | $72,225 | $163,015 | −1.49% |
+
+Top-5 pools sum to **$2.84M of 24h volume — about 6.8% of JUP's $41.51M
+total 24h volume** — and the deepest reserve ($1.38M, Meteora JUP/SOL) is not
+the busiest pool (Orca, $418,606 reserve turning over 3.7×/day). Every figure
+above traces to the cited endpoint and timestamp; holder concentration was
+rate-limited on public RPC in this run and the memo said so out loud.
+
 ## Limits, stated plainly
 
 - Keyless CoinGecko calls are rate-limited; heavy use wants a free Demo key.
